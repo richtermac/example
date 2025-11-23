@@ -1,0 +1,157 @@
+<div class="mb-6">
+  <nav class="text-sm mb-2">
+    <%= link_to "Clients", clients_path, class: "text-indigo-600 hover:text-indigo-800" %> /
+    <%= link_to @client.name, @client, class: "text-indigo-600 hover:text-indigo-800" %> /
+    <%= link_to "Projects", client_projects_path(@client), class: "text-indigo-600 hover:text-indigo-800" %>
+  </nav>
+
+  <div class="flex justify-between items-start">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900"><%= @project.name %></h1>
+      <% if @project.domain.present? %>
+        <p class="mt-1">
+          <%= link_to @project.domain_url, target: "_blank", class: "text-indigo-600 hover:text-indigo-800" do %>
+            <%= @project.domain %>
+            <svg class="inline h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          <% end %>
+        </p>
+      <% end %>
+    </div>
+    <div class="flex space-x-3">
+      <%= link_to "Edit", edit_client_project_path(@client, @project), class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+      <%= button_to "Delete", client_project_path(@client, @project), method: :delete, data: { turbo_confirm: "Are you sure?" }, class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700" %>
+    </div>
+  </div>
+</div>
+
+<!-- Status and Dates -->
+<div class="bg-white shadow rounded-lg p-6 mb-6">
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+    <div>
+      <h4 class="text-sm font-medium text-gray-500">Status</h4>
+      <% if @project.date_finished.present? %>
+        <span class="mt-1 px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Completed</span>
+      <% else %>
+        <span class="mt-1 px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">In Progress</span>
+      <% end %>
+    </div>
+
+    <div>
+      <h4 class="text-sm font-medium text-gray-500">Date Started</h4>
+      <p class="mt-1 text-sm text-gray-900"><%= @project.date_started&.strftime("%B %d, %Y") || "—" %></p>
+    </div>
+
+    <div>
+      <h4 class="text-sm font-medium text-gray-500">Date Finished</h4>
+      <p class="mt-1 text-sm text-gray-900"><%= @project.date_finished&.strftime("%B %d, %Y") || "—" %></p>
+    </div>
+
+    <div>
+      <h4 class="text-sm font-medium text-gray-500">Review Score</h4>
+      <p class="mt-1 text-sm text-gray-900">
+        <% if @project.review_score.present? %>
+          <span class="text-yellow-500"><%= "★" * @project.review_score %></span><span class="text-gray-300"><%= "★" * (5 - @project.review_score) %></span>
+          (<%= @project.review_score %>/5)
+        <% else %>
+          —
+        <% end %>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Financial Info -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+  <div class="bg-white shadow rounded-lg p-6">
+    <h4 class="text-sm font-medium text-gray-500">Price</h4>
+    <p class="mt-1 text-2xl font-semibold text-gray-900">
+      <% if @project.price.present? %>
+        $<%= number_with_precision(@project.price, precision: 2) %>
+      <% else %>
+        —
+      <% end %>
+    </p>
+  </div>
+
+  <div class="bg-white shadow rounded-lg p-6">
+    <h4 class="text-sm font-medium text-gray-500">Tip</h4>
+    <p class="mt-1 text-2xl font-semibold text-green-600">
+      <% if @project.tip.present? && @project.tip > 0 %>
+        +$<%= number_with_precision(@project.tip, precision: 2) %>
+      <% else %>
+        —
+      <% end %>
+    </p>
+  </div>
+
+  <div class="bg-white shadow rounded-lg p-6">
+    <h4 class="text-sm font-medium text-gray-500">Total</h4>
+    <p class="mt-1 text-2xl font-semibold text-gray-900">
+      <% total = (@project.price || 0) + (@project.tip || 0) %>
+      <% if total > 0 %>
+        $<%= number_with_precision(total, precision: 2) %>
+      <% else %>
+        —
+      <% end %>
+    </p>
+  </div>
+</div>
+
+<!-- Info and Chat History -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+  <div class="bg-white shadow rounded-lg">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+      <h3 class="text-lg font-medium text-gray-900">Project Info</h3>
+    </div>
+    <div class="px-4 py-5 sm:px-6">
+      <% if @project.info.present? %>
+        <p class="text-sm text-gray-700 whitespace-pre-wrap"><%= @project.info %></p>
+      <% else %>
+        <p class="text-sm text-gray-500">No info added.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="bg-white shadow rounded-lg">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+      <h3 class="text-lg font-medium text-gray-900">Chat History</h3>
+    </div>
+    <div class="px-4 py-5 sm:px-6">
+      <% if @project.chat_history.present? %>
+        <p class="text-sm text-gray-700 whitespace-pre-wrap"><%= @project.chat_history %></p>
+      <% else %>
+        <p class="text-sm text-gray-500">No chat history recorded.</p>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- Screenshots -->
+<div class="bg-white shadow rounded-lg">
+  <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+    <h3 class="text-lg font-medium text-gray-900">Screenshots (<%= @project.screenshots.count %>)</h3>
+  </div>
+
+  <% if @project.screenshots.any? %>
+    <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <% @project.screenshots.each do |screenshot| %>
+        <div class="bg-gray-50 rounded-lg overflow-hidden">
+          <% if screenshot.image.attached? %>
+            <%= link_to rails_blob_path(screenshot.image, disposition: "attachment"), class: "block" do %>
+              <%= image_tag screenshot.image.variant(resize_to_limit: [400, 300]), class: "w-full h-48 object-cover" %>
+            <% end %>
+          <% end %>
+          <div class="p-3">
+            <p class="text-sm font-medium text-gray-900"><%= screenshot.page_name %></p>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="px-4 py-8 text-center">
+      <p class="text-sm text-gray-500">No screenshots uploaded.</p>
+    </div>
+  <% end %>
+</div>

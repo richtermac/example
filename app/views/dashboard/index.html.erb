@@ -1,0 +1,97 @@
+<div class="mb-8">
+  <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+  <p class="mt-2 text-gray-600">Welcome to your Freelance CRM</p>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="p-5">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Total Clients</dt>
+            <dd class="text-3xl font-semibold text-gray-900"><%= @clients_count %></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="p-5">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Total Projects</dt>
+            <dd class="text-3xl font-semibold text-gray-900"><%= @projects_count %></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <!-- Recent Clients -->
+  <div class="bg-white shadow rounded-lg">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+      <h3 class="text-lg font-medium text-gray-900">Recent Clients</h3>
+    </div>
+    <ul class="divide-y divide-gray-200">
+      <% if @recent_clients.any? %>
+        <% @recent_clients.each do |client| %>
+          <li>
+            <%= link_to client, class: "block hover:bg-gray-50 px-4 py-4" do %>
+              <div class="flex items-center justify-between">
+                <p class="text-sm font-medium text-indigo-600 truncate"><%= client.name %></p>
+                <p class="text-sm text-gray-500"><%= client.projects.count %> projects</p>
+              </div>
+              <% if client.fiverr_username.present? %>
+                <p class="mt-1 text-sm text-gray-500">@<%= client.fiverr_username %></p>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      <% else %>
+        <li class="px-4 py-4 text-sm text-gray-500">No clients yet. <%= link_to "Add your first client", new_client_path, class: "text-indigo-600 hover:text-indigo-500" %></li>
+      <% end %>
+    </ul>
+  </div>
+
+  <!-- In Progress Projects -->
+  <div class="bg-white shadow rounded-lg">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+      <h3 class="text-lg font-medium text-gray-900">In Progress Projects</h3>
+    </div>
+    <ul class="divide-y divide-gray-200">
+      <% if @in_progress_projects.any? %>
+        <% @in_progress_projects.each do |project| %>
+          <li>
+            <%= link_to client_project_path(project.client, project), class: "block hover:bg-gray-50 px-4 py-4" do %>
+              <div class="flex items-center justify-between">
+                <p class="text-sm font-medium text-indigo-600 truncate"><%= project.name %></p>
+                <p class="text-sm text-gray-500"><%= project.client.name %></p>
+              </div>
+              <% if project.date_started.present? %>
+                <p class="mt-1 text-sm text-gray-500">Started: <%= project.date_started.strftime("%b %d, %Y") %></p>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      <% else %>
+        <li class="px-4 py-4 text-sm text-gray-500">No projects in progress.</li>
+      <% end %>
+    </ul>
+  </div>
+</div>

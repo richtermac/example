@@ -1,0 +1,120 @@
+<div class="mb-6">
+  <div class="flex justify-between items-center">
+    <div>
+      <nav class="text-sm mb-2">
+        <%= link_to "Clients", clients_path, class: "text-indigo-600 hover:text-indigo-800" %> /
+        <%= link_to @client.name, @client, class: "text-indigo-600 hover:text-indigo-800" %>
+      </nav>
+      <h1 class="text-3xl font-bold text-gray-900">Projects</h1>
+    </div>
+    <%= link_to "New Project", new_client_project_path(@client), class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700" %>
+  </div>
+</div>
+
+<!-- Filters and Ordering -->
+<div class="bg-white shadow rounded-lg p-4 mb-6">
+  <div class="flex flex-wrap gap-4">
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Filter</label>
+      <select onchange="window.location.href = this.value" class="rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+        <option value="<%= client_projects_path(@client) %>" <%= 'selected' if params[:filter].blank? %>>All</option>
+        <option value="<%= client_projects_path(@client, filter: 'in_progress', order: params[:order]) %>" <%= 'selected' if params[:filter] == 'in_progress' %>>In Progress</option>
+        <option value="<%= client_projects_path(@client, filter: 'completed', order: params[:order]) %>" <%= 'selected' if params[:filter] == 'completed' %>>Completed</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Order By</label>
+      <select onchange="window.location.href = this.value" class="rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+        <option value="<%= client_projects_path(@client, filter: params[:filter]) %>" <%= 'selected' if params[:order].blank? %>>Position</option>
+        <option value="<%= client_projects_path(@client, filter: params[:filter], order: 'name') %>" <%= 'selected' if params[:order] == 'name' %>>Name</option>
+        <option value="<%= client_projects_path(@client, filter: params[:filter], order: 'date_started') %>" <%= 'selected' if params[:order] == 'date_started' %>>Date Started</option>
+        <option value="<%= client_projects_path(@client, filter: params[:filter], order: 'date_finished') %>" <%= 'selected' if params[:order] == 'date_finished' %>>Date Finished</option>
+        <option value="<%= client_projects_path(@client, filter: params[:filter], order: 'price') %>" <%= 'selected' if params[:order] == 'price' %>>Price</option>
+        <option value="<%= client_projects_path(@client, filter: params[:filter], order: 'review_score') %>" <%= 'selected' if params[:order] == 'review_score' %>>Review Score</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<% if @projects.any? %>
+  <div class="bg-white shadow overflow-hidden sm:rounded-md" data-controller="sortable" data-sortable-url-value="<%= reorder_client_projects_path(@client) %>">
+    <ul class="divide-y divide-gray-200" data-sortable-target="list">
+      <% @projects.each do |project| %>
+        <li data-sortable-id="<%= project.id %>" class="cursor-move">
+          <div class="px-4 py-4 sm:px-6 hover:bg-gray-50">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center flex-1 min-w-0">
+                <svg class="h-5 w-5 text-gray-400 mr-3 handle" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16" />
+                </svg>
+                <%= link_to client_project_path(@client, project), class: "block flex-1" do %>
+                  <p class="text-lg font-medium text-indigo-600 truncate"><%= project.name %></p>
+                <% end %>
+              </div>
+
+              <div class="ml-4 flex items-center space-x-4">
+                <% if project.date_finished.present? %>
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Completed</span>
+                <% else %>
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">In Progress</span>
+                <% end %>
+
+                <%= link_to "Edit", edit_client_project_path(@client, project), class: "text-indigo-600 hover:text-indigo-900 text-sm font-medium" %>
+                <%= button_to "Delete", client_project_path(@client, project), method: :delete, data: { turbo_confirm: "Are you sure?" }, class: "text-red-600 hover:text-red-900 text-sm font-medium" %>
+              </div>
+            </div>
+
+            <div class="mt-2 sm:flex sm:justify-between">
+              <div class="sm:flex space-x-6">
+                <% if project.domain.present? %>
+                  <p class="flex items-center text-sm text-gray-500">
+                    <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                    </svg>
+                    <%= link_to project.domain, project.domain_url, target: "_blank", class: "text-indigo-500 hover:text-indigo-700" %>
+                  </p>
+                <% end %>
+
+                <% if project.price.present? %>
+                  <p class="flex items-center text-sm text-gray-500">
+                    $<%= number_with_precision(project.price, precision: 2) %>
+                    <% if project.tip.present? && project.tip > 0 %>
+                      <span class="ml-1 text-green-600">(+$<%= number_with_precision(project.tip, precision: 2) %> tip)</span>
+                    <% end %>
+                  </p>
+                <% end %>
+
+                <% if project.review_score.present? %>
+                  <p class="flex items-center text-sm text-gray-500">
+                    ★ <%= project.review_score %>/5
+                  </p>
+                <% end %>
+              </div>
+
+              <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0">
+                <% if project.date_started.present? %>
+                  <%= project.date_started.strftime("%b %d, %Y") %>
+                  <% if project.date_finished.present? %>
+                    → <%= project.date_finished.strftime("%b %d, %Y") %>
+                  <% end %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% else %>
+  <div class="text-center py-12 bg-white rounded-lg shadow">
+    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+    </svg>
+    <h3 class="mt-2 text-sm font-medium text-gray-900">No projects</h3>
+    <p class="mt-1 text-sm text-gray-500">Get started by creating a new project.</p>
+    <div class="mt-6">
+      <%= link_to "New Project", new_client_project_path(@client), class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700" %>
+    </div>
+  </div>
+<% end %>

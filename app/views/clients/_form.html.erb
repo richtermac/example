@@ -1,0 +1,117 @@
+<%= form_with(model: client, class: "space-y-6") do |form| %>
+  <% if client.errors.any? %>
+    <div class="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded">
+      <h3 class="font-medium">Please fix the following errors:</h3>
+      <ul class="mt-2 list-disc list-inside text-sm">
+        <% client.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="bg-white shadow rounded-lg p-6">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Basic Information</h3>
+
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div>
+        <%= form.label :name, class: "block text-sm font-medium text-gray-700" %>
+        <%= form.text_field :name, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm", required: true %>
+      </div>
+
+      <div>
+        <%= form.label :fiverr_username, class: "block text-sm font-medium text-gray-700" %>
+        <%= form.text_field :fiverr_username, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm", placeholder: "username (without @)" %>
+      </div>
+    </div>
+
+    <div class="mt-6">
+      <%= form.label :info, class: "block text-sm font-medium text-gray-700" %>
+      <%= form.text_area :info, rows: 4, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+    </div>
+  </div>
+
+  <!-- Emails -->
+  <div class="bg-white shadow rounded-lg p-6" data-controller="nested-form">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Email Addresses</h3>
+
+    <div id="emails" data-nested-form-target="container">
+      <%= form.fields_for :emails do |email_form| %>
+        <div class="flex items-center gap-2 mb-2" data-nested-form-target="wrapper">
+          <%= email_form.text_field :address, class: "flex-1 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm", placeholder: "email@example.com" %>
+          <%= email_form.hidden_field :_destroy, data: { nested_form_target: "destroyField" } %>
+          <button type="button" data-action="nested-form#remove" class="text-red-600 hover:text-red-800">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      <% end %>
+    </div>
+
+    <template data-nested-form-target="template">
+      <div class="flex items-center gap-2 mb-2" data-nested-form-target="wrapper">
+        <input type="text" name="client[emails_attributes][NEW_RECORD][address]" class="flex-1 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="email@example.com">
+        <input type="hidden" name="client[emails_attributes][NEW_RECORD][_destroy]" value="false" data-nested-form-target="destroyField">
+        <button type="button" data-action="nested-form#remove" class="text-red-600 hover:text-red-800">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </button>
+      </div>
+    </template>
+
+    <button type="button" data-action="nested-form#add" class="mt-2 inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+      + Add Email
+    </button>
+  </div>
+
+  <!-- Phones -->
+  <div class="bg-white shadow rounded-lg p-6" data-controller="nested-form">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Phone Numbers</h3>
+
+    <div id="phones" data-nested-form-target="container">
+      <%= form.fields_for :phones do |phone_form| %>
+        <div class="flex items-center gap-2 mb-2" data-nested-form-target="wrapper">
+          <%= phone_form.text_field :number, class: "flex-1 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm", placeholder: "+1 234 567 8900" %>
+          <%= phone_form.hidden_field :_destroy, data: { nested_form_target: "destroyField" } %>
+          <button type="button" data-action="nested-form#remove" class="text-red-600 hover:text-red-800">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      <% end %>
+    </div>
+
+    <template data-nested-form-target="template">
+      <div class="flex items-center gap-2 mb-2" data-nested-form-target="wrapper">
+        <input type="text" name="client[phones_attributes][NEW_RECORD][number]" class="flex-1 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="+1 234 567 8900">
+        <input type="hidden" name="client[phones_attributes][NEW_RECORD][_destroy]" value="false" data-nested-form-target="destroyField">
+        <button type="button" data-action="nested-form#remove" class="text-red-600 hover:text-red-800">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </button>
+      </div>
+    </template>
+
+    <button type="button" data-action="nested-form#add" class="mt-2 inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+      + Add Phone
+    </button>
+  </div>
+
+  <!-- Chat History -->
+  <div class="bg-white shadow rounded-lg p-6">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Chat History</h3>
+
+    <div>
+      <%= form.text_area :chat_history, rows: 6, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm", placeholder: "Paste chat history here..." %>
+    </div>
+  </div>
+
+  <div class="flex justify-end space-x-3">
+    <%= link_to "Cancel", clients_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+    <%= form.submit class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer" %>
+  </div>
+<% end %>

@@ -1,0 +1,136 @@
+<div class="mb-6">
+  <div class="flex justify-between items-start">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900"><%= @client.name %></h1>
+      <% if @client.fiverr_username.present? %>
+        <p class="mt-1">
+          <%= link_to @client.fiverr_profile_url, target: "_blank", class: "text-indigo-600 hover:text-indigo-800" do %>
+            <span class="text-gray-500">Fiverr:</span> @<%= @client.fiverr_username %>
+          <% end %>
+        </p>
+      <% end %>
+    </div>
+    <div class="flex space-x-3">
+      <%= link_to "Edit", edit_client_path(@client), class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+      <%= button_to "Delete", client_path(@client), method: :delete, data: { turbo_confirm: "Are you sure?" }, class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700" %>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+  <!-- Contact Info -->
+  <div class="bg-white shadow rounded-lg">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+      <h3 class="text-lg font-medium text-gray-900">Contact Information</h3>
+    </div>
+    <div class="px-4 py-5 sm:px-6">
+      <% if @client.emails.any? %>
+        <div class="mb-4">
+          <h4 class="text-sm font-medium text-gray-500 mb-2">Emails</h4>
+          <ul class="space-y-1">
+            <% @client.emails.each do |email| %>
+              <li>
+                <%= mail_to email.address, email.address, class: "text-indigo-600 hover:text-indigo-800" %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <% if @client.phones.any? %>
+        <div>
+          <h4 class="text-sm font-medium text-gray-500 mb-2">Phone Numbers</h4>
+          <ul class="space-y-1">
+            <% @client.phones.each do |phone| %>
+              <li class="text-gray-900"><%= phone.number %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <% if @client.emails.empty? && @client.phones.empty? %>
+        <p class="text-sm text-gray-500">No contact information added.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Info -->
+  <div class="bg-white shadow rounded-lg">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+      <h3 class="text-lg font-medium text-gray-900">Info</h3>
+    </div>
+    <div class="px-4 py-5 sm:px-6">
+      <% if @client.info.present? %>
+        <p class="text-sm text-gray-700 whitespace-pre-wrap"><%= @client.info %></p>
+      <% else %>
+        <p class="text-sm text-gray-500">No info added.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Chat History -->
+  <div class="bg-white shadow rounded-lg">
+    <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+      <h3 class="text-lg font-medium text-gray-900">Chat History</h3>
+    </div>
+    <div class="px-4 py-5 sm:px-6">
+      <% if @client.chat_history.present? %>
+        <p class="text-sm text-gray-700 whitespace-pre-wrap"><%= @client.chat_history %></p>
+      <% else %>
+        <p class="text-sm text-gray-500">No chat history recorded.</p>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- Projects Section -->
+<div class="bg-white shadow rounded-lg">
+  <div class="px-4 py-5 sm:px-6 border-b border-gray-200 flex justify-between items-center">
+    <h3 class="text-lg font-medium text-gray-900">Projects (<%= @projects.count %>)</h3>
+    <%= link_to "New Project", new_client_project_path(@client), class: "inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700" %>
+  </div>
+
+  <% if @projects.any? %>
+    <ul class="divide-y divide-gray-200">
+      <% @projects.each do |project| %>
+        <li class="px-4 py-4 sm:px-6 hover:bg-gray-50">
+          <%= link_to client_project_path(@client, project), class: "block" do %>
+            <div class="flex items-center justify-between">
+              <p class="text-sm font-medium text-indigo-600 truncate"><%= project.name %></p>
+              <div class="ml-2 flex-shrink-0 flex">
+                <% if project.date_finished.present? %>
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Completed</span>
+                <% else %>
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">In Progress</span>
+                <% end %>
+              </div>
+            </div>
+            <div class="mt-2 sm:flex sm:justify-between">
+              <div class="sm:flex space-x-4">
+                <% if project.price.present? %>
+                  <p class="flex items-center text-sm text-gray-500">
+                    $<%= number_with_precision(project.price, precision: 2) %>
+                  </p>
+                <% end %>
+                <% if project.review_score.present? %>
+                  <p class="flex items-center text-sm text-gray-500">
+                    ★ <%= project.review_score %>/5
+                  </p>
+                <% end %>
+              </div>
+              <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0">
+                <% if project.date_started.present? %>
+                  Started <%= project.date_started.strftime("%b %d, %Y") %>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="px-4 py-8 text-center">
+      <p class="text-sm text-gray-500">No projects yet. <%= link_to "Create the first project", new_client_project_path(@client), class: "text-indigo-600 hover:text-indigo-500" %></p>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,150 @@
+<%= form_with(model: [@client, project], class: "space-y-6") do |form| %>
+  <% if project.errors.any? %>
+    <div class="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded">
+      <h3 class="font-medium">Please fix the following errors:</h3>
+      <ul class="mt-2 list-disc list-inside text-sm">
+        <% project.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="bg-white shadow rounded-lg p-6">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Basic Information</h3>
+
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div>
+        <%= form.label :name, class: "block text-sm font-medium text-gray-700" %>
+        <%= form.text_field :name, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm", required: true %>
+      </div>
+
+      <div>
+        <%= form.label :domain, "Domain / URL", class: "block text-sm font-medium text-gray-700" %>
+        <%= form.text_field :domain, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm", placeholder: "example.com" %>
+      </div>
+    </div>
+
+    <div class="mt-6">
+      <%= form.label :info, class: "block text-sm font-medium text-gray-700" %>
+      <%= form.text_area :info, rows: 4, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+    </div>
+  </div>
+
+  <div class="bg-white shadow rounded-lg p-6">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Dates</h3>
+
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div>
+        <%= form.label :date_started, class: "block text-sm font-medium text-gray-700" %>
+        <%= form.date_field :date_started, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+      </div>
+
+      <div>
+        <%= form.label :date_finished, class: "block text-sm font-medium text-gray-700" %>
+        <%= form.date_field :date_finished, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white shadow rounded-lg p-6">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Financial</h3>
+
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+      <div>
+        <%= form.label :price, class: "block text-sm font-medium text-gray-700" %>
+        <div class="mt-1 relative rounded-md shadow-sm">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <span class="text-gray-500 sm:text-sm">$</span>
+          </div>
+          <%= form.number_field :price, step: 0.01, min: 0, class: "block w-full pl-7 rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+        </div>
+      </div>
+
+      <div>
+        <%= form.label :tip, class: "block text-sm font-medium text-gray-700" %>
+        <div class="mt-1 relative rounded-md shadow-sm">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <span class="text-gray-500 sm:text-sm">$</span>
+          </div>
+          <%= form.number_field :tip, step: 0.01, min: 0, class: "block w-full pl-7 rounded-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+        </div>
+      </div>
+
+      <div>
+        <%= form.label :review_score, class: "block text-sm font-medium text-gray-700" %>
+        <%= form.select :review_score, [['-', nil], ['1 ★', 1], ['2 ★★', 2], ['3 ★★★', 3], ['4 ★★★★', 4], ['5 ★★★★★', 5]], {}, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screenshots -->
+  <div class="bg-white shadow rounded-lg p-6" data-controller="nested-form">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Screenshots</h3>
+
+    <div id="screenshots" data-nested-form-target="container">
+      <%= form.fields_for :screenshots do |screenshot_form| %>
+        <div class="flex items-start gap-4 mb-4 p-4 bg-gray-50 rounded-lg" data-nested-form-target="wrapper">
+          <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <%= screenshot_form.label :page_name, "Page Name", class: "block text-sm font-medium text-gray-700" %>
+              <%= screenshot_form.text_field :page_name, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" %>
+            </div>
+            <div>
+              <%= screenshot_form.label :image, class: "block text-sm font-medium text-gray-700" %>
+              <%= screenshot_form.file_field :image, accept: "image/*", class: "mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" %>
+              <% if screenshot_form.object.image.attached? %>
+                <p class="mt-1 text-xs text-gray-500">Current: <%= screenshot_form.object.image.filename %></p>
+              <% end %>
+            </div>
+          </div>
+          <%= screenshot_form.hidden_field :_destroy, data: { nested_form_target: "destroyField" } %>
+          <button type="button" data-action="nested-form#remove" class="mt-6 text-red-600 hover:text-red-800">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      <% end %>
+    </div>
+
+    <template data-nested-form-target="template">
+      <div class="flex items-start gap-4 mb-4 p-4 bg-gray-50 rounded-lg" data-nested-form-target="wrapper">
+        <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Page Name</label>
+            <input type="text" name="project[screenshots_attributes][NEW_RECORD][page_name]" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Image</label>
+            <input type="file" name="project[screenshots_attributes][NEW_RECORD][image]" accept="image/*" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+          </div>
+        </div>
+        <input type="hidden" name="project[screenshots_attributes][NEW_RECORD][_destroy]" value="false" data-nested-form-target="destroyField">
+        <button type="button" data-action="nested-form#remove" class="mt-6 text-red-600 hover:text-red-800">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </button>
+      </div>
+    </template>
+
+    <button type="button" data-action="nested-form#add" class="mt-2 inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+      + Add Screenshot
+    </button>
+  </div>
+
+  <!-- Chat History -->
+  <div class="bg-white shadow rounded-lg p-6">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Chat History</h3>
+
+    <div>
+      <%= form.text_area :chat_history, rows: 6, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm", placeholder: "Paste chat history here..." %>
+    </div>
+  </div>
+
+  <div class="flex justify-end space-x-3">
+    <%= link_to "Cancel", client_projects_path(@client), class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+    <%= form.submit class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer" %>
+  </div>
+<% end %>
